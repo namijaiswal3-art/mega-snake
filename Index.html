@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jungle Survival AI</title>
+<style>
+body {
+  margin:0;
+  background:#123524;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+}
+h2 {color:yellow}
+canvas {
+  background:#65a843;
+  width:96%;
+  max-width:600px;
+  border:3px solid white;
+  border-radius:12px;
+}
+button,input {
+  padding:12px;
+  margin:4px;
+  border-radius:9px;
+  border:0;
+  font-weight:bold;
+}
+button {background:orange;font-size:16px}
+#chat {background:#eee;color:black;padding:10px;margin:10px;border-radius:10px}
+</style>
+</head>
+<body>
+
+<h2>🌳 JUNGLE SURVIVAL AI</h2>
+<p>🪵 लकड़ी: <span id="wood">0</span>
+ | 🪨 पत्थर: <span id="stone">0</span></p>
+<p>🏠 घर: <span id="house">नहीं बना</span></p>
+
+<canvas id="game" width="600" height="400"></canvas>
+
+<br>
+<button onclick="move(0,-1)">⬆️</button><br>
+<button onclick="move(-1,0)">⬅️</button>
+<button onclick="move(0,1)">⬇️</button>
+<button onclick="move(1,0)">➡️</button>
+
+<br>
+<button onclick="collect()">🪓 सामान इकट्ठा करो</button>
+<button onclick="build()">🏠 घर बनाओ</button>
+<button onclick="restart()">🔄 Restart</button>
+
+<h3>🤖 AI GAME GUIDE</h3>
+<div id="chat">नमस्ते! मैं तुम्हारा जंगल गाइड हूँ।</div>
+<input id="question" placeholder="गेम के बारे में पूछो">
+<button onclick="askAI()">पूछो</button>
+
+<script>
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+
+let player={x:300,y:200};
+let wood=0,stone=0,house=false;
+
+let trees=[
+{x:70,y:80},{x:180,y:100},{x:450,y:90},
+{x:520,y:250},{x:100,y:310},{x:400,y:330}
+];
+
+let animals=[
+{x:160,y:220},{x:460,y:180},{x:350,y:90}
+];
+
+function draw(){
+ctx.clearRect(0,0,600,400);
+
+// Grass
+ctx.fillStyle="#65a843";
+ctx.fillRect(0,0,600,400);
+
+// Trees
+trees.forEach(t=>{
+ctx.fillStyle="#75421c";
+ctx.fillRect(t.x-7,t.y,14,35);
+ctx.fillStyle="#14532d";
+ctx.beginPath();
+ctx.arc(t.x,t.y,24,0,7);
+ctx.fill();
+});
+
+// Animals
+animals.forEach(a=>{
+ctx.font="30px Arial";
+ctx.fillText("🦊",a.x,a.y);
+});
+
+// House
+if(house){
+ctx.font="65px Arial";
+ctx.fillText("🏠",500,350);
+}
+
+// Player
+ctx.font="38px Arial";
+ctx.fillText("🧑",player.x,player.y);
+}
+
+function move(dx,dy){
+player.x=Math.max(20,Math.min(570,player.x+dx*20));
+player.y=Math.max(35,Math.min(370,player.y+dy*20));
+draw();
+}
+
+function collect(){
+if(house){
+alert("अब घर बन चुका है!");
+return;
+}
+if(wood<10){
+wood+=2;
+document.getElementById("wood").innerText=wood;
+}else{
+stone+=2;
+document.getElementById("stone").innerText=stone;
+}
+}
+
+function build(){
+if(wood>=10 && stone>=5){
+house=true;
+document.getElementById("house").innerText="बन गया!";
+alert("🎉 तुम्हारा घर बन गया!");
+draw();
+}else{
+alert("घर के लिए 10 लकड़ी और 5 पत्थर चाहिए!");
+}
+}
+
+function restart(){
+player={x:300,y:200};
+wood=0;stone=0;house=false;
+document.getElementById("wood").innerText=0;
+document.getElementById("stone").innerText=0;
+document.getElementById("house").innerText="नहीं बना";
+draw();
+}
+
+async function askAI(){
+let q=document.getElementById("question").value;
+let chat=document.getElementById("chat");
+
+if(!q.trim()) return;
+
+chat.innerText="AI सोच रहा है...";
+
+chat.innerText="गेम गाइड: लकड़ी और पत्थर इकट्ठा करो। 10 लकड़ी और 5 पत्थर होने पर घर बना सकते हो।";
+document.getElementById("question").value="";
+}
+
+draw();
+</script>
+</body>
+</html>
